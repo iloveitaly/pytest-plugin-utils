@@ -6,7 +6,7 @@ from _pytest.config import Config
 from pytest_plugin_utils.config import get_pytest_option
 
 
-def test_get_pytest_option_typing():
+def test_get_pytest_option_typing() -> None:
     # This file is primarily for static analysis via pyright/mypy.
     # It also runs as a normal test to ensure no runtime crashes.
     config = Mock(spec=Config)

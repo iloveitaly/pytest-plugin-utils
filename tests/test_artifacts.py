@@ -1,5 +1,6 @@
 """Tests for artifacts.py artifact directory handling."""
 
+from pathlib import Path
 from unittest.mock import Mock
 
 from pytest_plugin_utils.artifacts import (
@@ -8,7 +9,7 @@ from pytest_plugin_utils.artifacts import (
 )
 
 
-def test_sanitize_for_artifacts():
+def test_sanitize_for_artifacts() -> None:
     """Test various nodeid formats."""
     # Basic file and function
     assert sanitize_for_artifacts("test_file.py::test_func") == "file-func"
@@ -50,7 +51,7 @@ def test_sanitize_for_artifacts():
     )
 
 
-def test_get_artifact_dir(tmp_path):
+def test_get_artifact_dir(tmp_path: Path) -> None:
     mock_item = Mock()
     mock_item.nodeid = "test_module.py::test_function"
     output_dir = tmp_path / "test-output"
@@ -64,7 +65,7 @@ def test_get_artifact_dir(tmp_path):
     assert not output_dir.exists()
 
 
-def test_get_artifact_dir_no_strip(tmp_path):
+def test_get_artifact_dir_no_strip(tmp_path: Path) -> None:
     """Verify we can explicitly disable stripping."""
     mock_item = Mock()
     mock_item.nodeid = "tests/integration/user_creation_test.py::test_signin"
@@ -74,7 +75,7 @@ def test_get_artifact_dir_no_strip(tmp_path):
     assert result == base_dir / "integration-user-creation-signin"
 
 
-def test_get_artifact_dir_strips_by_default(tmp_path):
+def test_get_artifact_dir_strips_by_default(tmp_path: Path) -> None:
     """Verify that strip_base_dir=True is now the default."""
     mock_item = Mock()
     mock_item.nodeid = "tests/integration/test_file.py::test_func"
@@ -87,7 +88,7 @@ def test_get_artifact_dir_strips_by_default(tmp_path):
     assert result == base_dir / "file-func"
 
 
-def test_get_artifact_dir_create(tmp_path):
+def test_get_artifact_dir_create(tmp_path: Path) -> None:
     mock_item = Mock()
     mock_item.nodeid = "test_module.py::test_function"
     output_dir = tmp_path / "test-output-create"
@@ -100,7 +101,7 @@ def test_get_artifact_dir_create(tmp_path):
     assert output_dir.exists()
 
 
-def test_get_artifact_dir_multiple_bases(tmp_path):
+def test_get_artifact_dir_multiple_bases(tmp_path: Path) -> None:
     """Verify we can get multiple artifact directories for the same test."""
     mock_item = Mock()
     mock_item.nodeid = "test_module.py::test_function"
@@ -116,7 +117,7 @@ def test_get_artifact_dir_multiple_bases(tmp_path):
     assert snap_dir != fail_dir
 
 
-def test_get_artifact_dir_exists(tmp_path):
+def test_get_artifact_dir_exists(tmp_path: Path) -> None:
     """Verify create=True works if directory already exists."""
     mock_item = Mock()
     mock_item.nodeid = "test_module.py::test_function"
@@ -131,7 +132,7 @@ def test_get_artifact_dir_exists(tmp_path):
     assert result == final_dir
 
 
-def test_get_artifact_dir_deep_nesting(tmp_path):
+def test_get_artifact_dir_deep_nesting(tmp_path: Path) -> None:
     """Verify handling of deeply nested/complex nodeids."""
     mock_item = Mock()
     mock_item.nodeid = "tests/sub/test_file.py::TestClass::test_method[param.path-val]"
@@ -143,7 +144,7 @@ def test_get_artifact_dir_deep_nesting(tmp_path):
     assert result == output_dir / expected_name
 
 
-def test_get_artifact_dir_strip_base_dir(tmp_path):
+def test_get_artifact_dir_strip_base_dir(tmp_path: Path) -> None:
     """Verify that strip_base_dir removes overlapping parent directories."""
     mock_item = Mock()
     mock_item.nodeid = "tests/integration/user_creation_test.py::test_signin"

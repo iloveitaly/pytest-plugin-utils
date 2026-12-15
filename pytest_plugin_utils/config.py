@@ -6,6 +6,7 @@ precedence: runtime overrides > INI > defaults from the registry.
 """
 
 import logging
+import types
 import typing as t
 import warnings
 from dataclasses import dataclass
@@ -24,10 +25,10 @@ class OptionDef:
     """
 
     name: str
-    default: t.Any
+    default: object
     help_text: str
     available: t.Literal["all", "ini", "cli_option"] | None
-    type_hint: t.Any | None
+    type_hint: object
     ini_type: (
         t.Literal[
             "string", "paths", "pathlist", "args", "linelist", "bool", "int", "float"
@@ -41,7 +42,7 @@ REGISTRY: dict[str, list[OptionDef]] = {}
 
 
 def _infer_ini_type(
-    type_hint: t.Any,
+    type_hint: object,
 ) -> (
     t.Literal["string", "paths", "pathlist", "args", "linelist", "bool", "int", "float"]
     | None
@@ -80,10 +81,10 @@ def set_pytest_option(
     namespace: str,
     name: str,
     *,
-    default: t.Any = None,
+    default: object = None,
     help: str = "",
     available: t.Literal["all", "ini", "cli_option"] | None = None,
-    type_hint: t.Any | None = None,
+    type_hint: object = None,
 ) -> None:
     """
     Define a pytest option.
@@ -163,7 +164,7 @@ def register_pytest_options(namespace: str, parser: Parser) -> None:
             parser.addini(opt.name, help=help_text, default=None, type=opt.ini_type)
 
 
-def _smart_cast[T](value: t.Any, type_hint: type[T] | None) -> T | t.Any:
+def _smart_cast(value: object, type_hint: object) -> object:
     """
     Cast a value to the expected type if it's not already correct.
     This handles cases where CLI arguments (always strings) need conversion,
@@ -179,7 +180,9 @@ def _smart_cast[T](value: t.Any, type_hint: type[T] | None) -> T | t.Any:
     check_type = origin if origin is not None else type_hint
 
     try:
-        if isinstance(value, check_type):
+        if isinstance(check_type, type | types.UnionType) and isinstance(
+            value, check_type
+        ):
             log.debug("value already correct type, no conversion needed")
             return value
     except TypeError:
@@ -211,7 +214,7 @@ def _smart_cast[T](value: t.Any, type_hint: type[T] | None) -> T | t.Any:
         log.debug("converted using type constructor converted_value=%s", result)
         return result
     except (TypeError, ValueError) as e:
-        log.debug("failed to convert value error=%s", str(e))
+        log.debug("failed to convert value error=%s", e)
         raise TypeError(
             f"Cannot cast value of type {type(value)} to {type_hint}"
         ) from e
@@ -223,14 +226,15 @@ def get_pytest_option[T](
 ) -> T | None: ...
 
 
+# Public API intentionally returns Any when no type_hint is given (verified in test_typing.py)
 @t.overload
 def get_pytest_option(
     namespace: str, config: Config, key: str, *, type_hint: None = None
-) -> t.Any | None: ...
+) -> t.Any | None: ...  # noqa: ANN401
 
 
 def get_pytest_option(
-    namespace: str, config: Config, key: str, *, type_hint: t.Any | None = None
+    namespace: str, config: Config, key: str, *, type_hint: object = None
 ) -> t.Any | None:
     """
     Retrieve a configuration value from runtime overrides, CLI, or INI files.
@@ -274,7 +278,8 @@ def get_pytest_option(
         and type_hint != opt.type_hint
     ):
         warnings.warn(
-            f"Type mismatch for option '{key}': requested {type_hint}, configured {opt.type_hint}"
+            f"Type mismatch for option '{key}': requested {type_hint}, configured {opt.type_hint}",
+            stacklevel=2,
         )
 
     # CLI/runtime value from config.option (argparse Namespace)
@@ -316,7 +321,7 @@ def get_pytest_option(
         except TypeError as e:
             # warning? or just return val?
             # Let's log a warning and return val to be safe
-            warnings.warn(f"Failed to cast option '{key}': {e}")
+            warnings.warn(f"Failed to cast option '{key}': {e}", stacklevel=2)
             log.debug(
                 "returning raw value after conversion failure key=%s value=%s", key, val
             )
