@@ -137,13 +137,9 @@ dmypy.json
 tmp/
 
 # START AI INSTRUCTION IGNORES
-/.agents/rules/general.md
-/.agents/rules/python.md
 /.claude/rules/general.md
 /.claude/rules/python.md
 /.cursor/rules/general.mdc
 /.cursor/rules/python.mdc
-/.github/copilot-instructions.md
-/.github/instructions/python.instructions.md
 /AGENTS.md
 # END AI INSTRUCTION IGNORES
