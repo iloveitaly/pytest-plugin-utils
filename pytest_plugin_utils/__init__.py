@@ -13,3 +13,5 @@ from pytest_plugin_utils.config import (
 from pytest_plugin_utils.config import (
     set_pytest_option as set_pytest_option,
 )
+
+from .version import __version__ as __version__

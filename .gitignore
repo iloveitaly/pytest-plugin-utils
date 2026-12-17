@@ -131,6 +131,19 @@ dmypy.json
 # ai stuff
 .cursor/settings.local.json
 .claude/settings.local.json
+!/.cursor/environment.json
 
 # i like having temporary files specified locally vs globally
 tmp/
+
+# START AI INSTRUCTION IGNORES
+/.agents/rules/general.md
+/.agents/rules/python.md
+/.claude/rules/general.md
+/.claude/rules/python.md
+/.cursor/rules/general.mdc
+/.cursor/rules/python.mdc
+/.github/copilot-instructions.md
+/.github/instructions/python.instructions.md
+/AGENTS.md
+# END AI INSTRUCTION IGNORES

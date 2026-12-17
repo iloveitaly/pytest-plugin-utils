@@ -1,5 +1,6 @@
 """Tests for config.py option registry and resolution."""
 
+import math
 import warnings
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -15,28 +16,28 @@ from pytest_plugin_utils.config import (
 )
 
 
-def test_infer_ini_type_bool():
+def test_infer_ini_type_bool() -> None:
     assert _infer_ini_type(bool) == "bool"
 
 
-def test_infer_ini_type_str():
+def test_infer_ini_type_str() -> None:
     assert _infer_ini_type(str) == "string"
 
 
-def test_infer_ini_type_list_str():
+def test_infer_ini_type_list_str() -> None:
     assert _infer_ini_type(list[str]) == "linelist"
 
 
-def test_infer_ini_type_list_path():
+def test_infer_ini_type_list_path() -> None:
     assert _infer_ini_type(list[Path]) == "paths"
 
 
-def test_infer_ini_type_unknown():
+def test_infer_ini_type_unknown() -> None:
     assert _infer_ini_type(int) is None
     assert _infer_ini_type(dict) is None
 
 
-def test_set_pytest_option_appends_to_registry():
+def test_set_pytest_option_appends_to_registry() -> None:
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option(
             "test_ns",
@@ -58,7 +59,7 @@ def test_set_pytest_option_appends_to_registry():
         assert REGISTRY["test_ns"][0].ini_type == "string"
 
 
-def test_set_pytest_option_infers_ini_type():
+def test_set_pytest_option_infers_ini_type() -> None:
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option("test_ns", "bool_opt", default=True, type_hint=bool)
 
@@ -67,7 +68,7 @@ def test_set_pytest_option_infers_ini_type():
         assert REGISTRY["test_ns"][0].ini_type == "bool"
 
 
-def test_register_pytest_options_cli_only():
+def test_register_pytest_options_cli_only() -> None:
     mock_parser = Mock()
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option(
@@ -89,7 +90,7 @@ def test_register_pytest_options_cli_only():
         assert call_args[1]["action"] == "store"
 
 
-def test_register_pytest_options_boolean():
+def test_register_pytest_options_boolean() -> None:
     mock_parser = Mock()
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option(
@@ -110,7 +111,7 @@ def test_register_pytest_options_boolean():
         assert call_args[1]["action"] == "store_true"
 
 
-def test_register_pytest_options_ini_only():
+def test_register_pytest_options_ini_only() -> None:
     mock_parser = Mock()
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option(
@@ -126,7 +127,7 @@ def test_register_pytest_options_ini_only():
         assert "INI only" in call_args[1]["help"]
 
 
-def test_register_pytest_options_all():
+def test_register_pytest_options_all() -> None:
     mock_parser = Mock()
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option(
@@ -139,7 +140,7 @@ def test_register_pytest_options_all():
         mock_parser.addini.assert_called_once()
 
 
-def test_register_pytest_options_appends_default_to_help():
+def test_register_pytest_options_appends_default_to_help() -> None:
     mock_parser = Mock()
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option(
@@ -156,20 +157,20 @@ def test_register_pytest_options_appends_default_to_help():
         assert "Help text (default: my_default)" in call_args[1]["help"]
 
 
-def test_smart_cast_none_type_hint():
+def test_smart_cast_none_type_hint() -> None:
     assert _smart_cast("value", None) == "value"
 
 
-def test_smart_cast_already_correct_type():
+def test_smart_cast_already_correct_type() -> None:
     assert _smart_cast(42, int) == 42
     assert _smart_cast("hello", str) == "hello"
 
 
-def test_smart_cast_none_value():
+def test_smart_cast_none_value() -> None:
     assert _smart_cast(None, str) is None
 
 
-def test_smart_cast_bool_from_str():
+def test_smart_cast_bool_from_str() -> None:
     assert _smart_cast("true", bool) is True
     assert _smart_cast("True", bool) is True
     assert _smart_cast("1", bool) is True
@@ -179,16 +180,16 @@ def test_smart_cast_bool_from_str():
     assert _smart_cast("0", bool) is False
 
 
-def test_smart_cast_int_from_str_valid():
+def test_smart_cast_int_from_str_valid() -> None:
     assert _smart_cast("42", int) == 42
 
 
-def test_smart_cast_int_from_str_invalid():
+def test_smart_cast_int_from_str_invalid() -> None:
     with pytest.raises(TypeError):
         _smart_cast("not_a_number", int)
 
 
-def test_smart_cast_path_from_str():
+def test_smart_cast_path_from_str() -> None:
     from pathlib import Path
 
     result = _smart_cast("/tmp/test", Path)
@@ -196,7 +197,7 @@ def test_smart_cast_path_from_str():
     assert str(result) == "/tmp/test"
 
 
-def test_smart_cast_path_already_path():
+def test_smart_cast_path_already_path() -> None:
     from pathlib import Path
 
     original = Path("/tmp/test")
@@ -204,15 +205,19 @@ def test_smart_cast_path_already_path():
     assert result is original
 
 
-def test_smart_cast_float_from_str():
-    assert _smart_cast("3.14", float) == 3.14
+def test_smart_cast_float_from_str() -> None:
+    result = _smart_cast("2.5", float)
+    assert isinstance(result, float)
+    assert math.isclose(result, 2.5)
 
 
-def test_smart_cast_float_already_float():
-    assert _smart_cast(3.14, float) == 3.14
+def test_smart_cast_float_already_float() -> None:
+    result = _smart_cast(2.5, float)
+    assert isinstance(result, float)
+    assert math.isclose(result, 2.5)
 
 
-def test_smart_cast_purepath_from_str():
+def test_smart_cast_purepath_from_str() -> None:
     from pathlib import PurePosixPath
 
     result = _smart_cast("/tmp/test", PurePosixPath)
@@ -220,17 +225,17 @@ def test_smart_cast_purepath_from_str():
     assert str(result) == "/tmp/test"
 
 
-def test_smart_cast_list_from_str():
+def test_smart_cast_list_from_str() -> None:
     result = _smart_cast("line1\nline2\n\nline3", list[str])
     assert result == ["line1", "line2", "line3"]
 
 
-def test_smart_cast_unhandled_type():
+def test_smart_cast_unhandled_type() -> None:
     with pytest.raises(TypeError, match="Cannot cast"):
         _smart_cast("value", dict)
 
 
-def test_get_pytest_option_cli_value():
+def test_get_pytest_option_cli_value() -> None:
     mock_config = Mock()
     mock_config.option.test_key = "cli_value"
 
@@ -241,7 +246,7 @@ def test_get_pytest_option_cli_value():
         assert result == "cli_value"
 
 
-def test_get_pytest_option_ini_fallback():
+def test_get_pytest_option_ini_fallback() -> None:
     mock_config = Mock()
     mock_config.option.test_key = None
     mock_config.getini.return_value = "ini_value"
@@ -253,7 +258,7 @@ def test_get_pytest_option_ini_fallback():
         assert result == "ini_value"
 
 
-def test_get_pytest_option_default_fallback():
+def test_get_pytest_option_default_fallback() -> None:
     mock_config = Mock()
     mock_config.option.test_key = None
     mock_config.getini.side_effect = ValueError
@@ -265,7 +270,7 @@ def test_get_pytest_option_default_fallback():
         assert result == "default_value"
 
 
-def test_get_pytest_option_default_fallback_keyerror():
+def test_get_pytest_option_default_fallback_keyerror() -> None:
     mock_config = Mock()
     mock_config.option.test_key = None
     mock_config.getini.side_effect = KeyError
@@ -277,7 +282,7 @@ def test_get_pytest_option_default_fallback_keyerror():
         assert result == "default_value"
 
 
-def test_get_pytest_option_type_mismatch_warning():
+def test_get_pytest_option_type_mismatch_warning() -> None:
     mock_config = Mock()
     mock_config.option.test_key = "value"
 
@@ -293,7 +298,7 @@ def test_get_pytest_option_type_mismatch_warning():
             assert "Failed to cast" in str(w[1].message)
 
 
-def test_get_pytest_option_smart_cast_failure_warning():
+def test_get_pytest_option_smart_cast_failure_warning() -> None:
     mock_config = Mock()
     mock_config.option.test_key = "not_a_dict"
 
@@ -309,7 +314,7 @@ def test_get_pytest_option_smart_cast_failure_warning():
             assert result == "not_a_dict"
 
 
-def test_get_pytest_option_key_not_in_registry():
+def test_get_pytest_option_key_not_in_registry() -> None:
     mock_config = Mock()
     mock_config.option.unknown_key = None
     mock_config.getini.side_effect = ValueError
@@ -318,7 +323,7 @@ def test_get_pytest_option_key_not_in_registry():
     assert result is None
 
 
-def test_namespace_isolation():
+def test_namespace_isolation() -> None:
     """Test that options in different namespaces don't interfere with each other."""
     with patch("pytest_plugin_utils.config.REGISTRY", {}):
         set_pytest_option("namespace_a", "shared_option", default="value_a")
@@ -342,7 +347,7 @@ def test_namespace_isolation():
         assert result_b == "value_b"
 
 
-def test_get_pytest_option_with_type_hint_conversion():
+def test_get_pytest_option_with_type_hint_conversion() -> None:
     """Test that type hint conversion works as expected."""
     mock_config = Mock()
     mock_config.option.test_key = "123"
@@ -355,7 +360,7 @@ def test_get_pytest_option_with_type_hint_conversion():
         assert isinstance(result, int)
 
 
-def test_get_pytest_option_no_type_hint():
+def test_get_pytest_option_no_type_hint() -> None:
     """Test that get_pytest_option returns the raw value when no type_hint is provided."""
     mock_config = Mock()
     mock_config.option.test_key = "raw_value"
