@@ -230,7 +230,7 @@ def get_pytest_option[T](
 @t.overload
 def get_pytest_option(
     namespace: str, config: Config, key: str, *, type_hint: None = None
-) -> t.Any | None: ...  # noqa: ANN401
+) -> t.Any | None: ...  # ruff: ignore[any-type]
 
 
 def get_pytest_option(
